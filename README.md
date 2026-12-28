@@ -1,13 +1,15 @@
 # Credit Risk Scorecard
 
+**[Try the live demo](https://aryanthegaur.github.io/credit-risk-scorecard/)**
+
 A model that estimates how likely a borrower is to default, turns that into a credit score, and explains each decision.
 
 ## Results (45,000 borrowers held out for testing)
 
 | Measure | Result |
 |---|---|
-| AUC | 0.858 |
-| KS statistic | 0.565 |
+| AUC | 0.857 |
+| KS statistic | 0.562 |
 | Defaulters in the lowest-scoring 10% | about 54% |
 
 At a cut-off score of 520, under the assumptions below:
@@ -15,7 +17,7 @@ At a cut-off score of 520, under the assumptions below:
 | Strategy | Approved | Default rate | Profit |
 |---|---|---|---|
 | Approve everyone | 100% | 6.7% | about Rs 32.3 crore |
-| Cut-off 520 | 89.4% | 3.3% | Rs 38.8 crore |
+| Cut-off 520 | 89.4% | 3.3% | Rs 38.7 crore |
 
 Assumption (illustrative, not real bank figures): a repaid Rs 1,00,000 loan earns Rs 12,000 and a default loses Rs 60,000.
 
@@ -29,7 +31,7 @@ Assumption (illustrative, not real bank figures): a repaid Rs 1,00,000 loan earn
 
 1. **Split:** 70% for training, 30% for testing, with the same share of defaulters in each.
 2. **Cleaning:** blank income filled with the training median and blank dependents with 0; codes 96 and 98 in the late-payment columns flagged separately; credit usage capped at 200% and debt ratio at 5.
-3. **Weight of Evidence:** each column is grouped into bands.
+3. **Weight of Evidence:** each column is grouped into bands. Debt ratios above 100% share one band, because a separate band above 200% wrongly rewarded very high debt. This cost 0.001 of AUC.
 4. **Model:** logistic regression. The baseline on raw values scored AUC 0.854.
 5. **Scorecard:** 600 points means 20 good borrowers per defaulter; every 50 points doubles those odds.
 6. **Explanations:** the factors that lower each person's score are listed with their points.
