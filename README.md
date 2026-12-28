@@ -36,6 +36,8 @@ Assumption (illustrative, not real bank figures): a repaid Rs 1,00,000 loan earn
 5. **Scorecard:** 600 points means 20 good borrowers per defaulter; every 50 points doubles those odds.
 6. **Explanations:** the factors that lower each person's score are listed with their points.
 
+The live demo shows the score out of 100 to make it easier to read: the cut-off of 520 becomes a pass mark of 60, and every 5 scorecard points equal 1.
+
 The notebook also builds a small web page (Gradio) where you can enter a borrower's details and see the decision.
 
 ## Limitations

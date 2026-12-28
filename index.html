@@ -21,6 +21,7 @@ input{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);bord
 .presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 button{font:inherit;font-size:.85rem;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 #score{font-size:4.5rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+#score small{font-size:1.4rem;font-weight:500;color:var(--mute)}
 #verdict{font-size:1.25rem;font-weight:700}
 .scale{position:relative;height:10px;border-radius:9px;margin:18px 0 26px;background:var(--line)}
 #fill{position:absolute;inset:0 auto 0 0;border-radius:9px}
@@ -50,7 +51,7 @@ footer{margin-top:24px;font-size:.85rem;color:var(--mute)}
   <section class="card" aria-live="polite">
     <div id="score">–</div>
     <div id="verdict"></div>
-    <div class="scale" id="scale"><div id="fill"></div><div class="cut" id="cut"><span>cut-off 520</span></div></div>
+    <div class="scale" id="scale"><div id="fill"></div><div class="cut" id="cut"><span>pass mark 60</span></div></div>
     <h2>What moved the score</h2>
     <div id="factors"></div>
     <p>Green raises the score, red lowers it, compared with a neutral band.</p>
@@ -69,8 +70,9 @@ const F=[["RevolvingUtilizationOfUnsecuredLines","Credit limit used (%)",30],["a
 ["NumberRealEstateLoansOrLines","Property loans",0],["NumberOfDependents","Dependents",0]];
 const $=id=>document.getElementById(id);
 $("fields").innerHTML=F.map(([c,l,v],i)=>`<label>${l}<input id="f${i}" type="number" min="0" value="${v}"></label>`).join("");
-const MIN=150,MAX=750,pos=s=>Math.max(0,Math.min(100,(s-MIN)/(MAX-MIN)*100));
-$("cut").style.left=pos(M.cutoff)+"%";
+// show the score out of 100: the pass mark (520 in the model) becomes 60, and 5 model points = 1
+const PASS=60,STEP=5,pos=s=>Math.max(0,Math.min(100,s));
+$("cut").style.left=PASS+"%";
 
 function message(t){$("score").textContent="–";$("verdict").textContent=t;$("verdict").style.color="";$("fill").style.width=0;$("factors").innerHTML="";}
 
@@ -89,18 +91,18 @@ function update(){
   const pts={};
   for(const c in M.points) pts[c]=M.points[c][M.cuts[c].filter(x=>v[c]>x).length];
   const s=Math.round(M.base+Object.values(pts).reduce((a,b)=>a+b,0));
-  const ok=s>=M.cutoff,col=ok?"var(--good)":"var(--bad)";
-  $("score").textContent=s;
+  const out=pos(Math.floor(PASS+(s-M.cutoff)/STEP)),ok=out>=PASS,col=ok?"var(--good)":"var(--bad)";
+  $("score").innerHTML=out+"<small> / 100</small>";
   $("verdict").textContent=ok?"Approved":"Rejected";
   $("verdict").style.color=col;
-  $("fill").style.width=pos(s)+"%";$("fill").style.background=col;
+  $("fill").style.width=out+"%";$("fill").style.background=col;
 
-  const rows=F.map(([c,l])=>[l.replace(/ \(.*\)/,""),pts[c]]);
-  if(v.LateCode)rows.push(["Special late-payment code",pts.LateCode]);
+  const rows=F.map(([c,l])=>[l.replace(/ \(.*\)/,""),pts[c]/STEP]);
+  if(v.LateCode)rows.push(["Special late-payment code",pts.LateCode/STEP]);
   rows.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
   const big=Math.max(...rows.map(r=>Math.abs(r[1])),1);
   $("factors").innerHTML=rows.map(([l,p])=>{const w=Math.abs(p)/big*50;
-    return `<div class="row"><span>${l}</span><span class="bar"><i style="width:${w}%;left:${p<0?50-w:50}%;background:var(--${p<0?"bad":"good"})"></i></span><span class="num">${p>0?"+":""}${Math.round(p)}</span></div>`;}).join("");
+    return `<div class="row"><span>${l}</span><span class="bar"><i style="width:${w}%;left:${p<0?50-w:50}%;background:var(--${p<0?"bad":"good"})"></i></span><span class="num">${p>0?"+":""}${p.toFixed(1)}</span></div>`;}).join("");
 }
 $("form").addEventListener("input",update);
 document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{b.dataset.p.split(",").forEach((x,i)=>$("f"+i).value=x);update();});
